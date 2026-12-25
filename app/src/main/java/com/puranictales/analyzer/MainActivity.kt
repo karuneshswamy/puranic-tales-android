@@ -115,7 +115,7 @@ class MainActivity : AppCompatActivity() {
                 webView.reload()
             }
         }
-        // Only allow pull-to-refresh when WebView is scrolled to the very top.
+        // Only allow pull-to-refresh when both WebView and inner Streamlit containers are at the top.
         webView.setOnScrollChangeListener { _, _, scrollY, _, _ ->
             swipeRefresh.isEnabled = scrollY == 0
         }
@@ -145,6 +145,7 @@ class MainActivity : AppCompatActivity() {
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true)
 
         webView.addJavascriptInterface(BlobDownloader(this), "AndroidBlobDownloader")
+        webView.addJavascriptInterface(ScrollBridge(), "AndroidScrollBridge")
 
         webView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(
@@ -170,6 +171,7 @@ class MainActivity : AppCompatActivity() {
                     loadingOverlay.visibility = View.GONE
                     offlineOverlay.visibility = View.GONE
                 }
+                injectInnerScrollGuard(view)
             }
 
             override fun onReceivedError(
@@ -397,6 +399,43 @@ class MainActivity : AppCompatActivity() {
     override fun onDestroy() {
         webView.destroy()
         super.onDestroy()
+    }
+
+    private fun injectInnerScrollGuard(view: WebView?) {
+        val js = """
+            (function() {
+                if (window.__ptScrollGuardInstalled) return;
+                window.__ptScrollGuardInstalled = true;
+                function checkTop() {
+                    var atTop = (window.scrollY || 0) <= 0;
+                    var scrollers = document.querySelectorAll(
+                        '[data-testid="stAppViewContainer"], [data-testid="stSidebarContent"], section.main, [data-testid="stMain"]'
+                    );
+                    for (var i = 0; i < scrollers.length; i++) {
+                        if (scrollers[i].scrollTop > 0) {
+                            atTop = false;
+                            break;
+                        }
+                    }
+                    if (window.AndroidScrollBridge) {
+                        window.AndroidScrollBridge.setAtTop(atTop);
+                    }
+                }
+                window.addEventListener('scroll', checkTop, true);
+                document.addEventListener('touchstart', checkTop, { passive: true });
+                checkTop();
+            })();
+        """.trimIndent()
+        view?.evaluateJavascript(js, null)
+    }
+
+    inner class ScrollBridge {
+        @JavascriptInterface
+        fun setAtTop(atTop: Boolean) {
+            runOnUiThread {
+                swipeRefresh.isEnabled = atTop && webView.scrollY == 0
+            }
+        }
     }
 
     inner class BlobDownloader(private val context: Context) {
