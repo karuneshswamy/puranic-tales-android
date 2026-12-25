@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PuranicTales</string>
+    <string name="target_url" translatable="false">https://puranic-tales-analyzer-wvals2vuucsezbsbn7rkgr.streamlit.app</string>
+    <string name="loading_message">Waking up PuranicTales…</string>
+    <string name="offline_title">No Internet Connection</string>
+    <string name="offline_message">Please check your network and try again.</string>
+    <string name="retry">Retry</string>
+</resources>

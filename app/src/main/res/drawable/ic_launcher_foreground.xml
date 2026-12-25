@@ -1,0 +1,19 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Subtle gold ring -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F59E0B"
+        android:strokeWidth="3.5"
+        android:pathData="M54,24 A30,30 0 1,1 53.99,24 Z" />
+    <!-- Minimal flame / diya silhouette -->
+    <path
+        android:fillColor="#F59E0B"
+        android:pathData="M54,32 C61,43 68,51 68,61 C68,69.5 61.7,76 54,76 C46.3,76 40,69.5 40,61 C40,51 47,43 54,32 Z" />
+    <path
+        android:fillColor="#0E1117"
+        android:pathData="M54,48 C57.5,54 61,58.5 61,63 C61,67.5 57.8,71 54,71 C50.2,71 47,67.5 47,63 C47,58.5 50.5,54 54,48 Z" />
+</vector>
